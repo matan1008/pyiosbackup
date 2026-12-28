@@ -87,8 +87,11 @@ class Backup:
         return self._info['Installed Applications']
 
     @property
-    def imei(self) -> str:
-        return self._info['IMEI']
+    def imei(self):
+        """
+        Device IMEI, None if the backup did not report it.
+        """
+        return self._info.get('IMEI')
 
     @property
     def itunes_version(self) -> str:

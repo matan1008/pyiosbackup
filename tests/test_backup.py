@@ -145,3 +145,23 @@ def test_missing_entry_mbdb(tmp_path, manifest_keybag_zeros_before_10_2):
 def test_not_supplying_password(backup):
     with pytest.raises(BackupPasswordIsRequired):
         Backup.from_path(backup)
+
+
+@pytest.mark.parametrize('imei', ['352019064859328', None])
+def test_imei(backup, imei):
+    info= {
+        'Target Identifier': 'c0ffee00feedbeef',
+        'Installed Applications': ['com.apple.MobileSafari'],
+        'iTunes Version': '14.5.0',
+    }
+    if imei is not None:
+        # only actively set the imei field if not testing for imei=None
+        info['IMEI'] = imei
+    (backup / INFO_PLIST_PATH).write_bytes(plistlib.dumps(value=info))
+    (backup / STATUS_PLIST_PATH).write_bytes(plistlib.dumps({
+        'Date': datetime.fromtimestamp(1628082463, timezone.utc),
+        'Version': '1.0',
+    }))
+    b = Backup.from_path(backup, '0000')
+    assert b.imei == imei
+    assert b.stats()['imei'] == imei
